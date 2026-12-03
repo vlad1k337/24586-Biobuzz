@@ -4,20 +4,17 @@ import static org.firstinspires.ftc.teamcode.misc.MathUtils.smooth;
 
 import com.pedropathing.controllers.PIDController;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.apache.commons.math3.util.FastMath;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.misc.Alliance;
 import org.firstinspires.ftc.teamcode.opmodes.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.GaslightSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
-
-import java.util.List;
 
 public class Tele2P extends OpMode {
     private final Alliance alliance;
@@ -25,16 +22,13 @@ public class Tele2P extends OpMode {
     private Follower follower;
     private Intake intake;
     private Shooter shooter;
-    private GaslightSubsystem camera;
 
     private PIDController headingController;
     private boolean headingLock = false;
 
-    private List<LynxModule> allHubs;
+    private LynxModule[] allHubs;
 
-    private Pose hiveClose;
-    private Pose hiveFar;
-
+    private double hiveX;
     private ElapsedTime loopTimer;
 
     public Tele2P(Alliance alliance)
@@ -52,25 +46,16 @@ public class Tele2P extends OpMode {
 
         intake  = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
-        camera  = new GaslightSubsystem(hardwareMap);
-        camera.start();
 
-        allHubs = hardwareMap.getAll(LynxModule.class);
+        allHubs = hardwareMap.getAll(LynxModule.class).toArray(new LynxModule[0]);
 
-        for (LynxModule hub : allHubs) {
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        for (LynxModule allHub : allHubs) {
+            allHub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        if(alliance == Alliance.RED)
-        {
-            hiveClose = new Pose(59, 52.75);
-            hiveFar   = new Pose(59, 88.75);
-        } else {
-            hiveClose = new Pose(83, 52.75);
-            hiveFar   = new Pose(83, 88.75);
-        }
-
+        hiveX = alliance == Alliance.RED ? 59 : 83;
         loopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
+        telemetry.setMsTransmissionInterval(2500);
     }
 
     public void updateDrive()
@@ -82,28 +67,28 @@ public class Tele2P extends OpMode {
 
         double forward = smooth(-gamepad1.left_stick_y, 2.2);
         double lateral = smooth(-gamepad1.left_stick_x, 2.2);
-        double turn    = smooth(-0.67 * gamepad1.right_stick_x, 1.5);
 
         if(headingLock)
         {
+            double poseX = follower.pose().x();
+            double poseY = follower.pose().y();
+            double poseHeading = follower.pose().heading();
+
             double targetHeading;
-            if(follower.pose().y() < 70.75)
+            if(poseY < 70.75)
             {
-                targetHeading = Math.atan2(
-                        hiveClose.y() - follower.pose().y(),
-                        hiveClose.x() - follower.pose().x()) + Math.PI;
+                double hiveCloseY = 52.75;
+                targetHeading = FastMath.atan2(
+                        hiveCloseY - poseY,
+                        hiveX - poseX) + Math.PI;
             } else {
-                targetHeading = Math.atan2(
-                        hiveFar.y() - follower.pose().y(),
-                        hiveFar.x() - follower.pose().x()) + Math.PI;
+                double hiveFarY = 88.75;
+                targetHeading = FastMath.atan2(
+                        hiveFarY - poseY,
+                        hiveX - poseX) + Math.PI;
 
             }
-            double headingError  = AngleUnit.normalizeRadians(targetHeading - follower.pose().heading());
-
-            telemetry.addData("Target", Math.toDegrees(targetHeading));
-            telemetry.addData("Error", Math.toDegrees(headingError));
-            telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
-            telemetry.addData("Pose", follower.pose());
+            double headingError  = AngleUnit.normalizeRadians(targetHeading - poseHeading);
 
             follower.manual(
                     forward,
@@ -111,6 +96,8 @@ public class Tele2P extends OpMode {
                     headingController.calculate(targetHeading, headingError)
             );
         } else {
+            double turn = smooth(-0.67 * gamepad1.right_stick_x, 1.5);
+
             follower.manual(
                     forward,
                     lateral,
@@ -127,25 +114,17 @@ public class Tele2P extends OpMode {
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
         }
-        
+
         updateDrive();
 
         intake.update(gamepad1, gamepad2);
         shooter.update(gamepad1, gamepad2);
-
-        intake.updateTelemetry(telemetry);
-        shooter.updateTelemetry(telemetry);
-
         follower.update();
 
-        telemetry.addData("Heading Lock", headingLock);
-        telemetry.addData("X", follower.pose().x());
-        telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("AprilTag visible", camera.checkApriltag());
-
-        telemetry.addData("Loop Time", loopTimer.milliseconds() - timeBeginning);
+        double loopTime = loopTimer.milliseconds() - timeBeginning;
         loopTimer.reset();
 
+        telemetry.addData("Loop ms", loopTime);
         telemetry.update();
     }
 

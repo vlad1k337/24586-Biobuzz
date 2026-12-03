@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -50,15 +52,42 @@ public class TwoTip extends OpMode {
     private Command autoRoutine()
     {
         return sequential(
+                // shoot preloads
+                intake.flowerUpCommand,
+                intake.closeGateCommand,
                 shoot4(),
 
+                // intake garden
                 intake.startCommand,
                 follow(follower, poses.pickGarden),
                 waitMs(1500),
                 intake.stopCommand,
+
+                // shoot garden
                 follow(follower, poses.gardenToShootFar),
                 shoot4(),
-                follow(follower, poses.parkFromFar)
+
+                // intake flower
+                intake.startCommand,
+                intake.flowerDownCommand,
+                follow(follower, poses.moveToIntakeFlower),
+                waitMs(600),
+                deadline(
+                        waitMs(1000),
+                        follow(follower, poses.intakeFarFlower)
+                ),
+                waitMs(2500),
+                intake.stopCommand,
+
+                // shoot flower
+                follow(follower, poses.shootFarFlower),
+                shoot4(),
+
+                // park
+                parallel(
+                        follow(follower, poses.parkFromFar),
+                        intake.flowerUpCommand
+                )
         );
     }
 

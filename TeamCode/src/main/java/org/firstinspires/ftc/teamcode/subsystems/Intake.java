@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
-import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -20,13 +19,14 @@ public class Intake {
     private final CachedMotor motor;
     private final CRServo servo;
     private final Servo gate;
+    private final Servo flower;
 
-    final double MOTOR_POWER = 0.9, REVERSE_MOTOR_POWER = -0.5;
+    final double MOTOR_POWER = 1.0, REVERSE_MOTOR_POWER = -0.5;
     final double SERVO_POWER = 1.0, REVERSE_SERVO_POWER = -1.0;
 
     public Intake(HardwareMap hardwareMap)
     {
-        motor = new CachedMotor(hardwareMap.get(DcMotorEx.class, "MotorIntake"), 0.01);
+        motor = new CachedMotor(hardwareMap.get(DcMotorEx.class, "MotorIntake"), 0.05);
         MotorConfigurationType secondMotorConfig = motor.raw().getMotorType().clone();
         secondMotorConfig.setAchieveableMaxRPMFraction(1.0);
         motor.raw().setMotorType(secondMotorConfig);
@@ -34,6 +34,7 @@ public class Intake {
         servo = hardwareMap.get(CRServo.class, "ServoIntake");
         servo.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        flower = hardwareMap.get(Servo.class, "ServoFlower");
         gate = hardwareMap.get(Servo.class, "PollenGate");
     }
 
@@ -49,7 +50,7 @@ public class Intake {
             stop();
         }
 
-        if(gamepad1.rightStickButtonWasPressed() || gamepad2.leftStickButtonWasPressed())
+        if(gamepad1.rightStickButtonWasPressed() || gamepad2.rightStickButtonWasPressed())
         {
             reverse();
         }
@@ -63,10 +64,21 @@ public class Intake {
         {
             openGate();
         }
+
+        if(gamepad1.dpadRightWasPressed() || gamepad2.dpadRightWasPressed())
+        {
+            flowerDown();
+        }
+
+        if(gamepad1.dpadLeftWasPressed() || gamepad2.dpadLeftWasPressed())
+        {
+            flowerUp();
+        }
     }
 
     public void updateTelemetry(Telemetry telemetry)
     {
+        telemetry.addData("Range", flower.getController().getPwmStatus());
         telemetry.addData("Intake Current (A)", motor.raw().getCurrent(CurrentUnit.AMPS));
     }
 
@@ -92,15 +104,20 @@ public class Intake {
     {
         gate.setPosition(1.0);
     }
-
     public void closeGate()
     {
         gate.setPosition(0.0);
     }
+
+    public void flowerUp() { flower.setPosition(1.0); }
+    public void flowerDown() {flower.setPosition(0.0); }
 
     public CommandBuilder startCommand = instant(this::start);
     public CommandBuilder stopCommand  = instant(this::stop);
 
     public CommandBuilder openGateCommand = instant(this::openGate);
     public CommandBuilder closeGateCommand = instant(this::closeGate);
+
+    public CommandBuilder flowerDownCommand = instant(this::flowerDown);
+    public CommandBuilder flowerUpCommand = instant(this::flowerUp);
 }
