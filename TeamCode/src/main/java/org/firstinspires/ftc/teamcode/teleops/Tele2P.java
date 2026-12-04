@@ -4,6 +4,8 @@ import static org.firstinspires.ftc.teamcode.misc.MathUtils.smooth;
 
 import com.pedropathing.controllers.PIDController;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -28,8 +30,8 @@ public class Tele2P extends OpMode {
 
     private LynxModule[] allHubs;
 
-    private double hiveX;
     private ElapsedTime loopTimer;
+    private Pose hiveClose, hiveFar;
 
     public Tele2P(Alliance alliance)
     {
@@ -45,6 +47,7 @@ public class Tele2P extends OpMode {
         headingController = new PIDController(1.5, 0, 0.1);
 
         intake  = new Intake(hardwareMap);
+        intake.flowerUp();
         shooter = new Shooter(hardwareMap);
 
         allHubs = hardwareMap.getAll(LynxModule.class).toArray(new LynxModule[0]);
@@ -53,7 +56,21 @@ public class Tele2P extends OpMode {
             allHub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        hiveX = alliance == Alliance.RED ? 59 : 83;
+        if(alliance == Alliance.RED)
+        {
+            double redCloseX = 57.5, redCloseY = 55.5;
+            double redFarX   = 57.5, redFarY = 86;
+
+            hiveClose = new Pose(redCloseX, redCloseY);
+            hiveFar   = new Pose(redFarX, redFarY);
+        } else {
+            double blueCloseX = 80, blueCloseY = 70.75;
+            double blueFarX   = 84, blueFarY = 70.75+15;
+
+            hiveClose = new Pose(blueCloseX, blueCloseY);
+            hiveFar   = new Pose(blueFarX, blueFarY);
+        }
+
         loopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
         telemetry.setMsTransmissionInterval(2500);
     }
@@ -77,20 +94,19 @@ public class Tele2P extends OpMode {
             double targetHeading;
             if(poseY < 70.75)
             {
-                double hiveCloseY = 52.75;
                 targetHeading = FastMath.atan2(
-                        hiveCloseY - poseY,
-                        hiveX - poseX) + Math.PI;
+                        hiveClose.y() - poseY,
+                        hiveClose.x() - poseX) + Math.PI;
             } else {
-                double hiveFarY = 88.75;
                 targetHeading = FastMath.atan2(
-                        hiveFarY - poseY,
-                        hiveX - poseX) + Math.PI;
+                        hiveFar.y() - poseY,
+                        hiveFar.x() - poseX) + Math.PI;
 
             }
             double headingError  = AngleUnit.normalizeRadians(targetHeading - poseHeading);
 
-            follower.manual(
+            ManualDrive.driveOrHold(
+                    follower,
                     forward,
                     lateral,
                     headingController.calculate(targetHeading, headingError)
@@ -98,7 +114,8 @@ public class Tele2P extends OpMode {
         } else {
             double turn = smooth(-0.67 * gamepad1.right_stick_x, 1.5);
 
-            follower.manual(
+            ManualDrive.driveOrHold(
+                    follower,
                     forward,
                     lateral,
                     turn

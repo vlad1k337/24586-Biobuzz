@@ -18,8 +18,8 @@ public class Shooter {
     private final CachedMotor flywheelPollen, flywheelNectar;
     private static final double kS = 0.054, kV = 0.0003937, kP = 0.003;
 
-    public final static double POLLEN_VELOCITY = 1280;
-    public final static double NECTAR_VELOCITY = 1370;
+    public final static double POLLEN_VELOCITY = 1260;
+    public final static double NECTAR_VELOCITY = 1340;
 
     private double pollenTargetVelocity = 0;
     private double nectarTargetVelocity = 0;

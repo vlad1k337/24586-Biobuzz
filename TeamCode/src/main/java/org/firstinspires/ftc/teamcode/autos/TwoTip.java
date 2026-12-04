@@ -38,10 +38,10 @@ public class TwoTip extends OpMode {
         return sequential(
                 shooter.startPollenCommand,
                 intake.openGateCommand,
-                waitMs(2000),
+                waitMs(1500),
                 intake.startCommand,
 
-                waitMs(4000),
+                waitMs(2500),
                 shooter.stopPollenCommand,
 
                 intake.stopCommand,
@@ -71,12 +71,12 @@ public class TwoTip extends OpMode {
                 intake.startCommand,
                 intake.flowerDownCommand,
                 follow(follower, poses.moveToIntakeFlower),
-                waitMs(600),
+                waitMs(500),
                 deadline(
                         waitMs(1000),
                         follow(follower, poses.intakeFarFlower)
                 ),
-                waitMs(2500),
+                waitMs(1500),
                 intake.stopCommand,
 
                 // shoot flower

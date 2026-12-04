@@ -46,7 +46,7 @@ public class PoseVault {
         }
 
         startPose = poseFactory.of(58, 8, 270);
-        endPose = poseFactory.of(13, 93, 0);
+        endPose = poseFactory.of(15, 120, 0);
 
         startPosePark = poseFactory.of(36, 133, 270);
         parkControl = poseFactory.of(30, 30, 0);
@@ -68,10 +68,10 @@ public class PoseVault {
         parkFromFar = line(shootFar, endPose).linear(shootFar, endPose);
 
         moveToIntakeFlower = line(shootFar, flowerFarReady).linear(shootFar, flowerFarReady);
-        intakeFarFlower = line(flowerFarReady, flowerFarPickUp).constant(Math.PI / 2);
+        intakeFarFlower = line(flowerFarReady, flowerFarPickUp).linear(flowerFarReady, flowerFarPickUp);
         shootFarFlower = Paths.path(
-                line(flowerFarPickUp, flowerFarReady).constant(Math.PI / 2),
-                line(flowerFarReady, shootFar).constant(Math.PI / 2)
+                line(flowerFarPickUp, flowerFarReady).linear(flowerFarPickUp, flowerFarReady),
+                line(flowerFarReady, shootFar).linear(flowerFarReady, shootFar)
         );
     }
 }
