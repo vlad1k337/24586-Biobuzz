@@ -89,7 +89,7 @@ public class PoseVault {
         parkFromFar = curve(shootFar, poseFactory.of(61, 108, 0), endPose).linear(shootFar, endPose);
 
         moveToIntakeFarFlower = line(shootFar, flowerFarReady).linear(shootFar, flowerFarReady).with(Constants.foresightConfig.brakeAtEnd.at(false));
-        ;
+        
         intakeFarFlower = line(flowerFarReady, flowerFarPickUp).linear(flowerFarReady, flowerFarPickUp);
         shootFarFlower = Paths.path(
                 line(flowerFarPickUp, flowerFarReady).linear(flowerFarPickUp, flowerFarReady),
