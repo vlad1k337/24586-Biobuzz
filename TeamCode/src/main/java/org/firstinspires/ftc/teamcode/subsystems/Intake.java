@@ -24,6 +24,8 @@ public class Intake {
     final double INTAKE_POWER = 1.0, REVERSE_INTAKE_POWER = -0.5;
     final double SERVO_POWER = 1.0, REVERSE_SERVO_POWER = -1.0;
 
+    public double FLOWER_POSITION_LOW = 0.0;
+
     public Intake(HardwareMap hardwareMap)
     {
         motor = new CachedMotor(hardwareMap.get(DcMotorEx.class, "MotorIntake"), 0.05);
@@ -110,7 +112,8 @@ public class Intake {
     }
 
     public void flowerUp() { flower.setPosition(1.0); }
-    public void flowerDown() {flower.setPosition(0.0); }
+    public void flowerDown() {flower.setPosition(FLOWER_POSITION_LOW); }
+    public void flowerShield() {flower.setPosition(0.05);}
 
     public CommandBuilder startCommand = instant(this::start);
     public CommandBuilder stopCommand  = instant(this::stop);
@@ -120,4 +123,6 @@ public class Intake {
 
     public CommandBuilder flowerDownCommand = instant(this::flowerDown);
     public CommandBuilder flowerUpCommand = instant(this::flowerUp);
+    public CommandBuilder flowerShieldCommand = instant(this::flowerShield);
+
 }

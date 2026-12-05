@@ -7,8 +7,10 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.misc.Alliance;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class PoseVault {
 
@@ -78,11 +80,16 @@ public class PoseVault {
         gardenToShootClose = curve(garden, poseFactory.of(25, 51, 0), startPose).linear(garden, startPose);
         gardenToShootFar  = curve(garden, poseFactory.of(28, 107, 0), shootFar).linear(garden, shootFar);
 
-        moveToShootFar = curve(startPose, poseFactory.of(71, 71, 0), shootFar).linear(startPose, shootFar);
+        moveToShootFar = curve(startPose, poseFactory.of(71, 71, 0), shootFar).heading(
+                Interpolator.piecewise()
+                        .until(0.9, Interpolator.tangent.reverse())
+                        .until(1, Interpolator.linear(startPose, shootFar))
+        );
 
         parkFromFar = curve(shootFar, poseFactory.of(61, 108, 0), endPose).linear(shootFar, endPose);
 
-        moveToIntakeFarFlower = line(shootFar, flowerFarReady).linear(shootFar, flowerFarReady);
+        moveToIntakeFarFlower = line(shootFar, flowerFarReady).linear(shootFar, flowerFarReady).with(Constants.foresightConfig.brakeAtEnd.at(false));
+        ;
         intakeFarFlower = line(flowerFarReady, flowerFarPickUp).linear(flowerFarReady, flowerFarPickUp);
         shootFarFlower = Paths.path(
                 line(flowerFarPickUp, flowerFarReady).linear(flowerFarPickUp, flowerFarReady),

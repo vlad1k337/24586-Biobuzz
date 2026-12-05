@@ -39,6 +39,7 @@ public class SoloTwoTip extends OpMode {
     private Command shoot4()
     {
         return sequential(
+                intake.stopCommand,
                 shooter.startPollenCommand,
                 intake.openGateCommand,
                 waitMs(1500),
@@ -107,7 +108,10 @@ public class SoloTwoTip extends OpMode {
                 // shoot flower
                 parallel(
                         follow(follower, poses.shootFarFlower),
-                        intake.flowerUpCommand
+                        sequential(
+                                waitMs(500),
+                                intake.flowerUpCommand
+                        )
                 ),
                 shoot4(),
 
