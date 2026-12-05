@@ -2,12 +2,12 @@ package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.autos.TwoTip;
+import org.firstinspires.ftc.teamcode.autos.CooperativeClose;
 import org.firstinspires.ftc.teamcode.misc.Alliance;
 
 @Autonomous
-public class BlueTwoTip extends TwoTip {
-    public BlueTwoTip()
+public class CooperativeCloseBlue extends CooperativeClose {
+    public CooperativeCloseBlue()
     {
         super(Alliance.BLUE);
     }

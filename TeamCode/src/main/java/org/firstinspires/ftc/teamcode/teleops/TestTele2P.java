@@ -139,7 +139,7 @@ public class TestTele2P extends OpMode {
         telemetry.addData("Heading Lock", headingLock);
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("AprilTag visible", camera.checkApriltag());
+        telemetry.addData("AprilTag visible", camera.tipped());
 
         // pornographic materials stuff
         double loopTime = loopTimer.milliseconds() - timeBeginning;

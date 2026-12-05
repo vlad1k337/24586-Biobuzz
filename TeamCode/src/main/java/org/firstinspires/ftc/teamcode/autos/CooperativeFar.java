@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.autos;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -19,7 +22,7 @@ import org.firstinspires.ftc.teamcode.subsystems.GaslightSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
-public class Adaptive extends OpMode {
+public class CooperativeFar extends OpMode {
     private final Alliance alliance;
 
     private Follower follower;
@@ -30,7 +33,7 @@ public class Adaptive extends OpMode {
 
     private PoseVault poses;
 
-    public Adaptive(Alliance alliance)
+    public CooperativeFar(Alliance alliance)
     {
         this.alliance = alliance;
     }
@@ -38,12 +41,13 @@ public class Adaptive extends OpMode {
     private Command shoot4()
     {
         return sequential(
+                intake.stopCommand,
                 shooter.startPollenCommand,
                 intake.openGateCommand,
                 waitMs(1000),
                 intake.startCommand,
 
-                waitMs(4000),
+                waitMs(2500),
                 shooter.stopPollenCommand,
 
                 intake.stopCommand,
@@ -54,32 +58,52 @@ public class Adaptive extends OpMode {
     private Command autoRoutine()
     {
         return sequential(
-                shoot4(),
+                intake.closeGateCommand,
+                intake.flowerUpCommand,
 
-                intake.startCommand,
-                follow(follower, poses.pickGarden),
-                waitMs(1500),
-                intake.stopCommand,
+                follow(follower, poses.farStartToShoot),
 
-                follow(follower, poses.comeBackGarden),
-                waitMs(250),
+                // wait until teammate tips
+                waitUntil(
+                        () -> camera.tipped()
+                        ).raceWith(
+                                waitMs(15000)
+                ),
 
                 conditional(
-                        () -> camera.checkApriltag(),
+                        () -> camera.tipped(),
 
-                        // did not tip :(
+                        // teammate tipped :)
                         sequential(
+                                waitMs(500),
                                 shoot4(),
-                                follow(follower, poses.parkFromStart)
+
+                                intake.startCommand,
+                                intake.flowerDownCommand,
+                                follow(follower, poses.moveToIntakeFarFlower),
+                                waitMs(500),
+                                deadline(
+                                        waitMs(1000),
+                                        follow(follower, poses.intakeFarFlower)
+                                ),
+                                waitMs(1500),
+
+                                // shoot flower
+                                parallel(
+                                        follow(follower, poses.shootFarFlower),
+                                        intake.flowerUpCommand
+                                ),
+                                shoot4()
                         ),
 
-                        // tipped yay :)
+                        // race timed out, still didn't tip :(
                         sequential(
-                                follow(follower, poses.moveToShootFar),
-                                shoot4(),
-                                follow(follower, poses.parkFromFar)
+                                // do nothing
                         )
-                )
+                ),
+
+                // finish with parking
+                follow(follower, poses.parkFromFar)
         );
     }
 
@@ -91,7 +115,7 @@ public class Adaptive extends OpMode {
         poses = new PoseVault(alliance);
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(poses.startPose);
+        follower.setPose(poses.startPoseFar);
         follower.update();
 
         shooter = new Shooter(hardwareMap);

@@ -25,16 +25,26 @@ public class PoseVault {
     public Pose flowerFarReady;
     public Pose flowerFarPickUp;
 
+    public Pose flowerCloseReady;
+    public Pose flowerClosePickUp;
+
     public Path parkFromStart;
     public Path pickGarden;
-    public Path comeBackGarden;
+    public Path gardenToShootClose;
     public Path gardenToShootFar;
     public Path moveToShootFar;
     public Path parkFromFar;
 
-    public Path moveToIntakeFlower;
+    public Path moveToIntakeFarFlower;
     public Path intakeFarFlower;
     public Path shootFarFlower;
+
+    public Path moveToIntakeCloseFlower;
+    public Path intakeCloseFlower;
+    public Path shootCloseFlower;
+
+    public Pose startPoseFar;
+    public Path farStartToShoot;
 
     public PoseVault(Alliance alliance) {
         PoseFactory poseFactory;
@@ -46,6 +56,7 @@ public class PoseVault {
         }
 
         startPose = poseFactory.of(58, 8, 270);
+        startPoseFar = poseFactory.of(59, 133, 90);
         endPose = poseFactory.of(15, 120, 0);
 
         startPosePark = poseFactory.of(36, 133, 270);
@@ -53,25 +64,38 @@ public class PoseVault {
         endPosePark = poseFactory.of(15, 120, 0);
 
         garden = poseFactory.of(8, 8, 270);
-        shootFar = poseFactory.of(58, 128, 90);
+        shootFar = poseFactory.of(59, 130, 90);
 
         flowerFarReady  = poseFactory.of(47, 105, 90);
-        flowerFarPickUp = poseFactory.of(47, 126, 90);
+        flowerFarPickUp = poseFactory.of(47, 130, 90);
+
+        flowerCloseReady = poseFactory.of(31, 47, 180);
+        flowerClosePickUp = poseFactory.of(8, 47, 180);
 
         parkFromStart = curve(startPose, parkControl, endPose).linear(startPose, endPose);
         pickGarden = curve(startPose, poseFactory.of(25, 51, 0), garden).linear(startPose, garden);
-        comeBackGarden = curve(garden, poseFactory.of(25, 51, 0), startPose).linear(garden, startPose);
 
-        gardenToShootFar = curve(garden, poseFactory.of(28, 107, 0), shootFar).linear(garden, shootFar);
+        gardenToShootClose = curve(garden, poseFactory.of(25, 51, 0), startPose).linear(garden, startPose);
+        gardenToShootFar  = curve(garden, poseFactory.of(28, 107, 0), shootFar).linear(garden, shootFar);
+
         moveToShootFar = curve(startPose, poseFactory.of(71, 71, 0), shootFar).linear(startPose, shootFar);
 
-        parkFromFar = line(shootFar, endPose).linear(shootFar, endPose);
+        parkFromFar = curve(shootFar, poseFactory.of(61, 108, 0), endPose).linear(shootFar, endPose);
 
-        moveToIntakeFlower = line(shootFar, flowerFarReady).linear(shootFar, flowerFarReady);
+        moveToIntakeFarFlower = line(shootFar, flowerFarReady).linear(shootFar, flowerFarReady);
         intakeFarFlower = line(flowerFarReady, flowerFarPickUp).linear(flowerFarReady, flowerFarPickUp);
         shootFarFlower = Paths.path(
                 line(flowerFarPickUp, flowerFarReady).linear(flowerFarPickUp, flowerFarReady),
                 line(flowerFarReady, shootFar).linear(flowerFarReady, shootFar)
         );
+
+        moveToIntakeCloseFlower = line(startPose, flowerCloseReady).linear(startPose, flowerCloseReady);
+        intakeCloseFlower = line(flowerCloseReady, flowerClosePickUp).linear(flowerCloseReady, flowerClosePickUp);
+        shootCloseFlower = Paths.path(
+                line(flowerClosePickUp, flowerCloseReady).linear(flowerClosePickUp, flowerCloseReady),
+                line(flowerCloseReady, startPose).linear(flowerCloseReady, startPose)
+        );
+
+        farStartToShoot = line(startPoseFar, shootFar).linear(startPoseFar, shootFar);
     }
 }

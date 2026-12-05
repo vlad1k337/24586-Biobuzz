@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -14,6 +15,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.misc.Alliance;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.GaslightSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
@@ -21,8 +23,10 @@ public class OneTip extends OpMode {
     private final Alliance alliance;
 
     private Follower follower;
+
     private Shooter shooter;
     private Intake intake;
+    private GaslightSubsystem camera;
 
     private PoseVault poses;
 
@@ -39,7 +43,7 @@ public class OneTip extends OpMode {
                 waitMs(1000),
                 intake.startCommand,
 
-                waitMs(4000),
+                waitMs(2000),
                 shooter.stopPollenCommand,
 
                 intake.stopCommand,
@@ -51,7 +55,31 @@ public class OneTip extends OpMode {
     {
         return sequential(
                 shoot4(),
-                follow(follower, poses.parkFromStart)
+
+                intake.startCommand,
+                follow(follower, poses.pickGarden),
+                waitMs(1500),
+                intake.stopCommand,
+
+                follow(follower, poses.gardenToShootClose),
+                waitMs(250),
+
+                conditional(
+                        () -> camera.tipped(),
+
+                        // did not tip :(
+                        sequential(
+                                shoot4(),
+                                follow(follower, poses.parkFromStart)
+                        ),
+
+                        // tipped yay :)
+                        sequential(
+                                follow(follower, poses.moveToShootFar),
+                                shoot4(),
+                                follow(follower, poses.parkFromFar)
+                        )
+                )
         );
     }
 
@@ -68,6 +96,8 @@ public class OneTip extends OpMode {
 
         shooter = new Shooter(hardwareMap);
         intake  = new Intake(hardwareMap);
+        camera  = new GaslightSubsystem(hardwareMap);
+        camera.start();
     }
 
     @Override

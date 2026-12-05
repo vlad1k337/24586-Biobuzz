@@ -21,7 +21,7 @@ public class Intake {
     private final Servo gate;
     private final Servo flower;
 
-    final double MOTOR_POWER = 1.0, REVERSE_MOTOR_POWER = -0.5;
+    final double INTAKE_POWER = 1.0, REVERSE_INTAKE_POWER = -0.5;
     final double SERVO_POWER = 1.0, REVERSE_SERVO_POWER = -1.0;
 
     public Intake(HardwareMap hardwareMap)
@@ -84,13 +84,13 @@ public class Intake {
 
     public void start()
     {
-        motor.setPower(MOTOR_POWER);
+        motor.setPower(INTAKE_POWER);
         servo.setPower(SERVO_POWER);
     }
 
     public void reverse()
     {
-        motor.setPower(REVERSE_MOTOR_POWER);
+        motor.setPower(REVERSE_INTAKE_POWER);
         servo.setPower(REVERSE_SERVO_POWER);
     }
 
