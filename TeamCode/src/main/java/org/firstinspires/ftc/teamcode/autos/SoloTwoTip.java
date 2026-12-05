@@ -83,12 +83,14 @@ public class SoloTwoTip extends OpMode {
                         sequential(
                                 // shoot garden, 1st tip
                                 shoot4(),
+                                intake.flowerShieldCommand,
                                 follow(follower, poses.moveToShootFar)
                         ),
 
                         // tipped yay :)
                         sequential(
                                 // shoot garden into tipped hive
+                                intake.flowerShieldCommand,
                                 follow(follower, poses.moveToShootFar),
                                 shoot4()
                         )
