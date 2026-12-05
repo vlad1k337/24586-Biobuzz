@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
@@ -16,19 +17,21 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.GaslightSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
-public class TwoTip extends OpMode {
+public class SoloTwoTip extends OpMode {
     private final Alliance alliance;
 
     private Follower follower;
     private Shooter shooter;
     private Intake intake;
+    private GaslightSubsystem camera;
 
     private PoseVault poses;
 
-    public TwoTip(Alliance alliance)
+    public SoloTwoTip(Alliance alliance)
     {
         this.alliance = alliance;
     }
@@ -41,7 +44,7 @@ public class TwoTip extends OpMode {
                 waitMs(1500),
                 intake.startCommand,
 
-                waitMs(2500),
+                waitMs(1750),
                 shooter.stopPollenCommand,
 
                 intake.stopCommand,
@@ -59,35 +62,57 @@ public class TwoTip extends OpMode {
 
                 // intake garden
                 intake.startCommand,
-                follow(follower, poses.pickGarden),
-                waitMs(1500),
+                deadline(
+                        waitMs(3000),
+                        parallel(
+                                follow(follower, poses.pickGarden),
+                                waitMs(2000)
+                        )
+                ),
                 intake.stopCommand,
 
-                // shoot garden
-                follow(follower, poses.gardenToShootFar),
-                shoot4(),
+                // look at the tag
+                follow(follower, poses.gardenToShootClose),
+                waitMs(750),
 
-                // intake flower
+                conditional(
+                        () -> camera.tipped(),
+
+                        // did not tip :(
+                        sequential(
+                                // shoot garden, 1st tip
+                                shoot4(),
+                                follow(follower, poses.moveToShootFar)
+                        ),
+
+                        // tipped yay :)
+                        sequential(
+                                // shoot garden into tipped hive
+                                follow(follower, poses.moveToShootFar),
+                                shoot4()
+                        )
+                ),
+
+                // intake far flower
                 intake.startCommand,
                 intake.flowerDownCommand,
-                follow(follower, poses.moveToIntakeFlower),
+                follow(follower, poses.moveToIntakeFarFlower),
                 waitMs(500),
                 deadline(
                         waitMs(1000),
                         follow(follower, poses.intakeFarFlower)
                 ),
                 waitMs(1500),
-                intake.stopCommand,
 
                 // shoot flower
-                follow(follower, poses.shootFarFlower),
+                parallel(
+                        follow(follower, poses.shootFarFlower),
+                        intake.flowerUpCommand
+                ),
                 shoot4(),
 
                 // park
-                parallel(
-                        follow(follower, poses.parkFromFar),
-                        intake.flowerUpCommand
-                )
+                follow(follower, poses.parkFromFar)
         );
     }
 
@@ -104,6 +129,8 @@ public class TwoTip extends OpMode {
 
         shooter = new Shooter(hardwareMap);
         intake  = new Intake(hardwareMap);
+        camera  = new GaslightSubsystem(hardwareMap);
+        camera.start();
     }
 
     @Override
