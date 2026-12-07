@@ -77,9 +77,9 @@ public class SoloTwoTip extends OpMode {
                 waitMs(750),
 
                 conditional(
-                        () -> camera.checkApriltag(),
+                        () -> camera.canSeeApriltag(alliance),
 
-                        // did not tip :(
+                        // still see tag, did not tip :(
                         sequential(
                                 // shoot garden, 1st tip
                                 shoot4(),

@@ -65,7 +65,7 @@ public class OneTip extends OpMode {
                 waitMs(250),
 
                 conditional(
-                        () -> camera.checkApriltag(),
+                        () -> camera.canSeeApriltag(alliance),
 
                         // did not tip :(
                         sequential(

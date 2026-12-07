@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.teleops;
 import static org.firstinspires.ftc.teamcode.misc.MathUtils.smooth;
 
 import com.pedropathing.controllers.PIDController;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -105,12 +106,14 @@ public class Tele2P extends OpMode {
             }
             double headingError  = AngleUnit.normalizeRadians(targetHeading - poseHeading);
 
-            ManualDrive.driveOrHold(
-                    follower,
+            DrivePowers powers = ManualDrive.fieldCentric(
                     forward,
                     lateral,
-                    headingController.calculate(targetHeading, headingError)
+                    headingController.calculate(targetHeading, headingError),
+                    poseHeading
             );
+
+            follower.manual(powers);
         } else {
             double turn = smooth(-0.67 * gamepad1.right_stick_x, 1.5);
 

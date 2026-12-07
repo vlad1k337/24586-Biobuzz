@@ -79,13 +79,13 @@ public class CooperativeClose extends OpMode {
                 waitMs(1000),
 
                 waitUntil(
-                        () -> camera.checkApriltag()
+                        () -> camera.canSeeApriltag(alliance)
                 ).raceWith(
                         waitMs(15000)
                 ),
 
                 conditional(
-                        () -> camera.checkApriltag(),
+                        () -> camera.canSeeApriltag(alliance),
 
                         // teammate tipped :)
                         sequential(

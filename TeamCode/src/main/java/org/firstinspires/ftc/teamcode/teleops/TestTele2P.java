@@ -3,7 +3,9 @@ package org.firstinspires.ftc.teamcode.teleops;
 import static org.firstinspires.ftc.teamcode.misc.MathUtils.smooth;
 
 import com.pedropathing.controllers.PIDController;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -11,6 +13,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.misc.Alliance;
 import org.firstinspires.ftc.teamcode.opmodes.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.GaslightSubsystem;
@@ -101,13 +104,16 @@ public class TestTele2P extends OpMode {
             telemetry.addData("X", poseX);
             telemetry.addData("Y", poseY);
 
-            follower.manual(
+            DrivePowers powers = ManualDrive.fieldCentric(
                     forward,
                     lateral,
-                    headingController.calculate(targetHeading, headingError)
+                    headingController.calculate(targetHeading, headingError),
+                    poseHeading
             );
+
+            follower.manual(powers);
         } else {
-            double turn = smooth(-0.67 * gamepad1.right_stick_x, 1.5);
+            double turn = smooth(-0.7 * gamepad1.right_stick_x, 1.5);
 
             follower.manual(
                     forward,
@@ -139,7 +145,8 @@ public class TestTele2P extends OpMode {
         telemetry.addData("Heading Lock", headingLock);
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("AprilTag visible", camera.checkApriltag());
+        telemetry.addData("Red tag visible", camera.canSeeApriltag(Alliance.RED));
+        telemetry.addData("Blue tag visible", camera.canSeeApriltag(Alliance.BLUE));
 
         // pornographic materials stuff
         double loopTime = loopTimer.milliseconds() - timeBeginning;
