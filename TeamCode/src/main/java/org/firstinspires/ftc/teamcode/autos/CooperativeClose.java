@@ -6,7 +6,6 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
-import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -80,13 +79,13 @@ public class CooperativeClose extends OpMode {
                 waitMs(1000),
 
                 waitUntil(
-                        () -> camera.tipped()
+                        () -> camera.checkApriltag()
                 ).raceWith(
                         waitMs(15000)
                 ),
 
                 conditional(
-                        () -> camera.tipped(),
+                        () -> camera.checkApriltag(),
 
                         // teammate tipped :)
                         sequential(

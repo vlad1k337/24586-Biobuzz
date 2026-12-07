@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.autos.Park;
 import org.firstinspires.ftc.teamcode.misc.Alliance;
 
-@Autonomous
+@Autonomous(preselectTeleOp = "RedTele2P")
 public class RedPark extends Park {
     public RedPark()
     {

@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.autos.SoloTwoTip;
 import org.firstinspires.ftc.teamcode.misc.Alliance;
 
-@Autonomous
+@Autonomous(preselectTeleOp = "RedTele2P")
 public class RedSoloTwoTip extends SoloTwoTip {
     public RedSoloTwoTip()
     {

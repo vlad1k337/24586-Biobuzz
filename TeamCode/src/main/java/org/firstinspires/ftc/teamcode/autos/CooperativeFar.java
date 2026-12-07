@@ -65,13 +65,13 @@ public class CooperativeFar extends OpMode {
 
                 // wait until teammate tips
                 waitUntil(
-                        () -> camera.tipped()
+                        () -> camera.checkApriltag()
                         ).raceWith(
                                 waitMs(15000)
                 ),
 
                 conditional(
-                        () -> camera.tipped(),
+                        () -> camera.checkApriltag(),
 
                         // teammate tipped :)
                         sequential(

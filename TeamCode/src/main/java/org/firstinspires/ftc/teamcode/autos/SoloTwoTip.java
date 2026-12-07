@@ -77,7 +77,7 @@ public class SoloTwoTip extends OpMode {
                 waitMs(750),
 
                 conditional(
-                        () -> camera.tipped(),
+                        () -> camera.checkApriltag(),
 
                         // did not tip :(
                         sequential(
@@ -89,7 +89,7 @@ public class SoloTwoTip extends OpMode {
 
                         // tipped yay :)
                         sequential(
-                                // shoot garden into tipped hive
+                                // shoot garden, for 2nd tip
                                 intake.flowerShieldCommand,
                                 follow(follower, poses.moveToShootFar),
                                 shoot4()

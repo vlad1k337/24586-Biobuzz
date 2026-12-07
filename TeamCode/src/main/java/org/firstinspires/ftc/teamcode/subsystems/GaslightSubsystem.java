@@ -32,7 +32,7 @@ public class GaslightSubsystem {
         limelight.stop();
     }
 
-    public boolean tipped()
+    public boolean checkApriltag()
     {
         LLResult result = limelight.getLatestResult();
 
@@ -45,5 +45,5 @@ public class GaslightSubsystem {
         return false;
     }
 
-    public CommandBuilder checkApriltagCommand = instant(this::tipped);
+    public CommandBuilder checkApriltagCommand = instant(this::checkApriltag);
 }

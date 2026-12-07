@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.autos.CooperativeClose;
 import org.firstinspires.ftc.teamcode.misc.Alliance;
 
-@Autonomous
+@Autonomous(preselectTeleOp = "BlueTele2P")
 public class CooperativeCloseBlue extends CooperativeClose {
     public CooperativeCloseBlue()
     {
