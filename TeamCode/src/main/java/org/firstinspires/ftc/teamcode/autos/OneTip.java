@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.autos;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -40,10 +41,10 @@ public class OneTip extends OpMode {
         return sequential(
                 shooter.startPollenCommand,
                 intake.openGateCommand,
-                waitMs(1000),
+                waitUntil(() -> shooter.atTarget()),
                 intake.startCommand,
 
-                waitMs(2000),
+                waitMs(1500),
                 shooter.stopPollenCommand,
 
                 intake.stopCommand,
@@ -118,6 +119,7 @@ public class OneTip extends OpMode {
     @Override
     public void stop()
     {
+        camera.stop();
         OpModeStorage.autonomousEndPose = follower.pose();
     }
 }

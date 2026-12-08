@@ -2,6 +2,9 @@ package org.firstinspires.ftc.teamcode.teleops;
 
 import static org.firstinspires.ftc.teamcode.misc.MathUtils.smooth;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.controllers.PIDController;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -23,14 +26,15 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import java.util.List;
 
 @TeleOp
+@Config
 public class TestTele2P extends OpMode {
     private Follower follower;
     private Intake intake;
     private Shooter shooter;
     private GaslightSubsystem camera;
 
-    private PIDController headingController;
     private boolean headingLock = false;
+    public static double kP, kD;
 
     private List<LynxModule> allHubs;
 
@@ -46,8 +50,6 @@ public class TestTele2P extends OpMode {
     {
         follower = Constants.create(hardwareMap);
         follower.setPose(OpModeStorage.autonomousEndPose);
-
-        headingController = new PIDController(1.5, 0, 0.1);
 
         intake  = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
@@ -98,11 +100,21 @@ public class TestTele2P extends OpMode {
             }
             double headingError  = AngleUnit.normalizeRadians(targetHeading - poseHeading);
 
+            FtcDashboard dashboard = FtcDashboard.getInstance();
+
+            TelemetryPacket packet = new TelemetryPacket();
+            packet.put("Heading Error", headingError);
+            packet.put("Heading Current", poseHeading);
+            packet.put("Heading Target", targetHeading);
+            dashboard.sendTelemetryPacket(packet);
+
             telemetry.addData("Target", Math.toDegrees(targetHeading));
             telemetry.addData("Error", Math.toDegrees(headingError));
             telemetry.addData("Heading", Math.toDegrees(poseHeading));
             telemetry.addData("X", poseX);
             telemetry.addData("Y", poseY);
+
+            PIDController headingController = new PIDController(kP, 0, kD);
 
             DrivePowers powers = ManualDrive.fieldCentric(
                     forward,

@@ -96,7 +96,7 @@ public class CooperativeClose extends OpMode {
                                 // pck up flower
                                 intake.startCommand,
                                 intake.flowerDownCommand,
-                                follow(follower, poses.moveToIntakeCloseFlower),
+                                follow(follower, poses.startToIntakeCloseFlower),
                                 waitMs(500),
                                 deadline(
                                         waitMs(1000),
@@ -157,6 +157,7 @@ public class CooperativeClose extends OpMode {
     @Override
     public void stop()
     {
+        camera.stop();
         OpModeStorage.autonomousEndPose = follower.pose();
     }
 }

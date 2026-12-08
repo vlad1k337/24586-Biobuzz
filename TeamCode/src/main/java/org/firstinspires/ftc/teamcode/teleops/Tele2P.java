@@ -11,7 +11,6 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.apache.commons.math3.util.FastMath;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.misc.Alliance;
 import org.firstinspires.ftc.teamcode.opmodes.OpModeStorage;
@@ -49,6 +48,7 @@ public class Tele2P extends OpMode {
 
         intake  = new Intake(hardwareMap);
         intake.flowerUp();
+        intake.closeGate();
         shooter = new Shooter(hardwareMap);
 
         allHubs = hardwareMap.getAll(LynxModule.class).toArray(new LynxModule[0]);
@@ -95,11 +95,11 @@ public class Tele2P extends OpMode {
             double targetHeading;
             if(poseY < 70.75)
             {
-                targetHeading = FastMath.atan2(
+                targetHeading = Math.atan2(
                         hiveClose.y() - poseY,
                         hiveClose.x() - poseX) + Math.PI;
             } else {
-                targetHeading = FastMath.atan2(
+                targetHeading = Math.atan2(
                         hiveFar.y() - poseY,
                         hiveFar.x() - poseX) + Math.PI;
 
@@ -115,7 +115,7 @@ public class Tele2P extends OpMode {
 
             follower.manual(powers);
         } else {
-            double turn = smooth(-0.67 * gamepad1.right_stick_x, 1.5);
+            double turn = smooth(-0.7 * gamepad1.right_stick_x, 1.5);
 
             ManualDrive.driveOrHold(
                     follower,
@@ -139,6 +139,7 @@ public class Tele2P extends OpMode {
 
         intake.update(gamepad1, gamepad2);
         shooter.update(gamepad1, gamepad2);
+        shooter.updateDash();
         follower.update();
 
         double loopTime = loopTimer.milliseconds() - timeBeginning;

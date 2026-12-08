@@ -80,7 +80,7 @@ public class CooperativeFar extends OpMode {
 
                                 intake.startCommand,
                                 intake.flowerDownCommand,
-                                follow(follower, poses.moveToIntakeFarFlower),
+                                follow(follower, poses.startToIntakeFarFlower),
                                 waitMs(500),
                                 deadline(
                                         waitMs(1000),
@@ -142,6 +142,7 @@ public class CooperativeFar extends OpMode {
     @Override
     public void stop()
     {
+        camera.stop();
         OpModeStorage.autonomousEndPose = follower.pose();
     }
 }

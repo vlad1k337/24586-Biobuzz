@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -42,7 +42,7 @@ public class SoloTwoTip extends OpMode {
                 intake.stopCommand,
                 shooter.startPollenCommand,
                 intake.openGateCommand,
-                waitMs(1500),
+                waitUntil(() -> shooter.atTarget()),
                 intake.startCommand,
 
                 waitMs(1750),
@@ -72,44 +72,45 @@ public class SoloTwoTip extends OpMode {
                 ),
                 intake.stopCommand,
 
-                // look at the tag
-                follow(follower, poses.gardenToShootClose),
-                waitMs(750),
-
-                conditional(
-                        () -> camera.canSeeApriltag(alliance),
-
-                        // still see tag, did not tip :(
-                        sequential(
-                                // shoot garden, 1st tip
-                                shoot4(),
-                                intake.flowerShieldCommand,
-                                follow(follower, poses.moveToShootFar)
-                        ),
-
-                        // tipped yay :)
-                        sequential(
-                                // shoot garden, for 2nd tip
-                                intake.flowerShieldCommand,
-                                follow(follower, poses.moveToShootFar),
-                                shoot4()
-                        )
-                ),
+                // shoot garden
+                follow(follower, poses.gardenToShootFarAngled),
+                shoot4(),
 
                 // intake far flower
                 intake.startCommand,
                 intake.flowerDownCommand,
-                follow(follower, poses.moveToIntakeFarFlower),
-                waitMs(500),
+                follow(follower, poses.angledToIntakeFarFlower),
                 deadline(
                         waitMs(1000),
                         follow(follower, poses.intakeFarFlower)
                 ),
                 waitMs(1500),
 
-                // shoot flower
+                // shoot far flower
                 parallel(
-                        follow(follower, poses.shootFarFlower),
+                        follow(follower, poses.shootFarFlowerAngled),
+                        sequential(
+                                // wait until robot drives out of the flower
+                                waitMs(500),
+                                intake.flowerUpCommand
+                        )
+                ),
+                shoot4(),
+
+                // intake close flower
+                intake.startCommand,
+                intake.flowerDownCommand,
+                follow(follower, poses.angledToIntakeCloseFlower),
+                deadline(
+                        waitMs(1000),
+                        follow(follower, poses.intakeCloseFlower)
+                ),
+                waitMs(1000),
+
+                // shoot close flower
+                // this should be vision based, do not shoot if already tipped
+                parallel(
+                        follow(follower, poses.shootCloseFlowerAngled),
                         sequential(
                                 waitMs(500),
                                 intake.flowerUpCommand
@@ -117,8 +118,9 @@ public class SoloTwoTip extends OpMode {
                 ),
                 shoot4(),
 
+
                 // park
-                follow(follower, poses.parkFromFar)
+                follow(follower, poses.parkFromFarAngled)
         );
     }
 
@@ -157,6 +159,7 @@ public class SoloTwoTip extends OpMode {
     @Override
     public void stop()
     {
+        camera.stop();
         OpModeStorage.autonomousEndPose = follower.pose();
     }
 }
