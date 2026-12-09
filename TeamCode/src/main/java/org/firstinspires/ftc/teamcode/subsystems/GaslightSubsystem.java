@@ -66,13 +66,13 @@ public class GaslightSubsystem {
             if(alliance == Alliance.RED)
             {
                 // make sure only red tags are seen
-                return hasRed && !hasBlue;
+                return hasRed;
             }
 
             if(alliance == Alliance.BLUE)
             {
                 // make sure only blue tags are seen
-                return hasBlue && !hasRed;
+                return hasBlue;
             }
         }
 

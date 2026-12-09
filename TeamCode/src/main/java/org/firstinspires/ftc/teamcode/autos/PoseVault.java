@@ -77,7 +77,7 @@ public class PoseVault {
 
         garden = poseFactory.of(8, 8, 270);
         shootFar = poseFactory.of(59, 130, 90);
-        shootFarAngled = poseFactory.of(34, 130, 125);
+        shootFarAngled = poseFactory.of(34, 129, 125);
 
         flowerFarReady  = poseFactory.of(47, 105, 90);
         flowerFarHalfway = poseFactory.of(47, 120, 90);

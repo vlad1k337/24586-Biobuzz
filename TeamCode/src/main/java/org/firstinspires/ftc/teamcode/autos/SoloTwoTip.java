@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
@@ -107,8 +108,7 @@ public class SoloTwoTip extends OpMode {
                 ),
                 waitMs(1000),
 
-                // shoot close flower
-                // this should be vision based, do not shoot if already tipped
+                // move to shoot close flower
                 parallel(
                         follow(follower, poses.shootCloseFlowerAngled),
                         sequential(
@@ -116,8 +116,19 @@ public class SoloTwoTip extends OpMode {
                                 intake.flowerUpCommand
                         )
                 ),
-                shoot4(),
 
+                waitMs(500),
+                conditional(
+                        () -> camera.canSeeApriltag(alliance),
+
+                        // can still see the tag, shoot close flower
+                        shoot4(),
+
+                        // can't see the flower, save the flower for teleop
+                        sequential(
+                                // do nothing !
+                        )
+                ),
 
                 // park
                 follow(follower, poses.parkFromFarAngled)

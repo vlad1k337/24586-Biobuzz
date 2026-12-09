@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleops;
 
+import static org.firstinspires.ftc.teamcode.misc.Alliance.BLUE;
+import static org.firstinspires.ftc.teamcode.misc.Alliance.RED;
 import static org.firstinspires.ftc.teamcode.misc.MathUtils.smooth;
 
 import com.pedropathing.controllers.PIDController;
@@ -57,7 +59,7 @@ public class Tele2P extends OpMode {
             allHub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        if(alliance == Alliance.RED)
+        if(alliance == RED)
         {
             double redCloseX = 57.5, redCloseY = 55.5;
             double redFarX   = 57.5, redFarY = 86;
@@ -65,8 +67,8 @@ public class Tele2P extends OpMode {
             hiveClose = new Pose(redCloseX, redCloseY);
             hiveFar   = new Pose(redFarX, redFarY);
         } else {
-            double blueCloseX = 80, blueCloseY = 70.75;
-            double blueFarX   = 84, blueFarY = 70.75+15;
+            double blueCloseX = 83, blueCloseY = 50;
+            double blueFarX   = 85, blueFarY = 85;
 
             hiveClose = new Pose(blueCloseX, blueCloseY);
             hiveFar   = new Pose(blueFarX, blueFarY);
@@ -105,6 +107,12 @@ public class Tele2P extends OpMode {
 
             }
             double headingError  = AngleUnit.normalizeRadians(targetHeading - poseHeading);
+
+            if(alliance == BLUE)
+            {
+                forward *= -1;
+                lateral *= -1;
+            }
 
             DrivePowers powers = ManualDrive.fieldCentric(
                     forward,
