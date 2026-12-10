@@ -110,7 +110,10 @@ public class SoloTwoTip extends OpMode {
 
                 // move to shoot close flower
                 parallel(
-                        follow(follower, poses.shootCloseFlowerAngled),
+                        deadline(
+                                waitMs(4500),
+                                follow(follower, poses.shootCloseFlowerAngled)
+                        ),
                         sequential(
                                 waitMs(500),
                                 intake.flowerUpCommand

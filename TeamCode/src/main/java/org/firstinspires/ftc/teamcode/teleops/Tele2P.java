@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.misc.Alliance.BLUE;
 import static org.firstinspires.ftc.teamcode.misc.Alliance.RED;
 import static org.firstinspires.ftc.teamcode.misc.MathUtils.smooth;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.controllers.PIDController;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -20,6 +21,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
+// Remove config and ftcdashboard's slop on comp day
+@Config
 public class Tele2P extends OpMode {
     private final Alliance alliance;
 
@@ -34,6 +37,13 @@ public class Tele2P extends OpMode {
 
     private ElapsedTime loopTimer;
     private Pose hiveClose, hiveFar;
+
+    public static double redCloseX = 57.5, redCloseY = 55.5;
+    public static double redFarX   = 57.5, redFarY = 86;
+
+    public static double blueCloseX = 83, blueCloseY = 50;
+    public static double blueFarX   = 85, blueFarY = 85;
+
 
     public Tele2P(Alliance alliance)
     {
@@ -61,15 +71,9 @@ public class Tele2P extends OpMode {
 
         if(alliance == RED)
         {
-            double redCloseX = 57.5, redCloseY = 55.5;
-            double redFarX   = 57.5, redFarY = 86;
-
             hiveClose = new Pose(redCloseX, redCloseY);
             hiveFar   = new Pose(redFarX, redFarY);
         } else {
-            double blueCloseX = 83, blueCloseY = 50;
-            double blueFarX   = 85, blueFarY = 85;
-
             hiveClose = new Pose(blueCloseX, blueCloseY);
             hiveFar   = new Pose(blueFarX, blueFarY);
         }
