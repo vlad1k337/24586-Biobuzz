@@ -34,7 +34,7 @@ public class TestTele2P extends OpMode {
     private GaslightSubsystem camera;
 
     private boolean headingLock = false;
-    public static double kP, kD;
+    public static double kP = 1.5, kD = 0.4;
 
     private List<LynxModule> allHubs;
 

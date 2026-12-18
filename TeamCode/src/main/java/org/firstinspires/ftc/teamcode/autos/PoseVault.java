@@ -79,9 +79,9 @@ public class PoseVault {
         shootFar = poseFactory.of(59, 130, 90);
         shootFarAngled = poseFactory.of(34, 129, 125);
 
-        flowerFarReady  = poseFactory.of(47, 105, 90);
-        flowerFarHalfway = poseFactory.of(47, 120, 90);
-        flowerFarPickUp = poseFactory.of(47, 130, 90);
+        flowerFarReady  = poseFactory.of(48, 105, 90);
+        flowerFarHalfway = poseFactory.of(48, 120, 90);
+        flowerFarPickUp = poseFactory.of(48, 130, 90);
 
         flowerCloseReady = poseFactory.of(31, 47, 180);
         flowerClosePickUp = poseFactory.of(8, 47, 180);

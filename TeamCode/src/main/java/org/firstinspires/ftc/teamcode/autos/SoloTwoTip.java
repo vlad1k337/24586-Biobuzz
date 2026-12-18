@@ -111,7 +111,7 @@ public class SoloTwoTip extends OpMode {
                 // move to shoot close flower
                 parallel(
                         deadline(
-                                waitMs(4500),
+                                waitMs(4000),
                                 follow(follower, poses.shootCloseFlowerAngled)
                         ),
                         sequential(
@@ -120,7 +120,7 @@ public class SoloTwoTip extends OpMode {
                         )
                 ),
 
-                waitMs(500),
+                waitMs(250),
                 conditional(
                         () -> camera.canSeeApriltag(alliance),
 

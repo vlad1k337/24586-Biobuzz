@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.LED;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
@@ -20,6 +21,7 @@ public class Intake {
     private final CRServo servo;
     private final Servo gate;
     private final Servo flower;
+    private final LED gateIndicator;
 
     final double INTAKE_POWER = 1.0, REVERSE_INTAKE_POWER = -0.5;
     final double SERVO_POWER = 1.0, REVERSE_SERVO_POWER = -1.0;
@@ -38,6 +40,10 @@ public class Intake {
 
         flower = hardwareMap.get(Servo.class, "ServoFlower");
         gate = hardwareMap.get(Servo.class, "PollenGate");
+
+        gateIndicator = hardwareMap.get(LED.class, "GateIndicator");
+        // maybe i should set it to the default position here,
+        // along with the gate being closed (?)
     }
 
     public void update(Gamepad gamepad1, Gamepad gamepad2)
@@ -105,10 +111,12 @@ public class Intake {
     public void openGate()
     {
         gate.setPosition(1.0);
+        gateIndicator.enable(true);
     }
     public void closeGate()
     {
         gate.setPosition(0.0);
+        gateIndicator.enable(false);
     }
 
     public void flowerUp() { flower.setPosition(1.0); }

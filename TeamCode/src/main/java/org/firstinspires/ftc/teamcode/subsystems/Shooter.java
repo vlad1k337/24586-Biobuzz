@@ -22,7 +22,7 @@ public class Shooter {
     public static double pkS = 0.04, pkV = 0.0003937, pkP = 0.003;
     public static double nkS = 0.054, nkV = 0.00046, nkP = 0.005;
 
-    public static double powerThreshold = 140;
+    public static double powerThreshold = 100;
     private long atSpeedSince = -1;
 
     public static double POLLEN_VELOCITY = 1260;
@@ -75,12 +75,19 @@ public class Shooter {
             nectarTargetVelocity -= 20;
         }
 
+        if(gamepad1.rightStickButtonWasPressed() || gamepad2.rightStickButtonWasPressed())
+        {
+            pollenTargetVelocity = -200;
+            nectarTargetVelocity = -200;
+        }
+
         updateFeedforward();
     }
 
     public void updateFeedforward()
     {
-        double pollenError = pollenTargetVelocity - flywheelPollen.raw().getVelocity();
+        double pollenVelocity = flywheelPollen.raw().getVelocity();
+        double pollenError = pollenTargetVelocity - pollenVelocity;
         if(Math.abs(pollenError) < powerThreshold)
         {
             if(atSpeedSince < 0)
@@ -94,7 +101,7 @@ public class Shooter {
         double pollenPower;
         if(Math.abs(pollenError) > powerThreshold)
         {
-            pollenPower = pollenTargetVelocity > flywheelPollen.raw().getVelocity() ? 1 : 0;
+            pollenPower = pollenTargetVelocity > pollenVelocity ? 1 : 0;
         } else {
             pollenPower = (pkV * pollenTargetVelocity) + (pkP * pollenError) + pkS * Math.signum(pollenTargetVelocity);
         }
@@ -116,8 +123,6 @@ public class Shooter {
 
     public void updateTelemetry(Telemetry telemetry)
     {
-        updateDash();
-
         telemetry.addData("Pollen Actual", flywheelPollen.raw().getVelocity());
         telemetry.addData("Pollen Target", pollenTargetVelocity);
 
@@ -129,6 +134,7 @@ public class Shooter {
     }
 
     public boolean atTarget() {
+        // faithfully stolen from Astra Machina!
         double settleMs = 20;
         return atSpeedSince >= 0 && System.nanoTime() - atSpeedSince >= (long) (settleMs * 1e6);
     }
@@ -137,12 +143,8 @@ public class Shooter {
     {
         pollenTargetVelocity = newVelocity;
     }
-
     public void setNectarTargetVelocity(double newVelocity) { nectarTargetVelocity = newVelocity; }
 
     public CommandBuilder startPollenCommand = instant(() -> setPollenTargetVelocity(POLLEN_VELOCITY));
-    public CommandBuilder startNectarCommand = instant(() -> setNectarTargetVelocity(NECTAR_VELOCITY));
-
     public CommandBuilder stopPollenCommand = instant(() -> setPollenTargetVelocity(0));
-    public CommandBuilder stopNectarCommand = instant(() -> setNectarTargetVelocity(0));
 }

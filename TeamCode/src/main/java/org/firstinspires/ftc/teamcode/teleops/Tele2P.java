@@ -21,8 +21,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
-// Remove config and ftcdashboard's slop on comp day
-@Config
+// Remove config and ftcdashboard slop on comp day
 public class Tele2P extends OpMode {
     private final Alliance alliance;
 
@@ -38,12 +37,11 @@ public class Tele2P extends OpMode {
     private ElapsedTime loopTimer;
     private Pose hiveClose, hiveFar;
 
-    public static double redCloseX = 57.5, redCloseY = 55.5;
+    public static double redCloseX = 57.5, redCloseY = 53.5;
     public static double redFarX   = 57.5, redFarY = 86;
 
-    public static double blueCloseX = 83, blueCloseY = 50;
+    public static double blueCloseX = 85, blueCloseY = 53.5;
     public static double blueFarX   = 85, blueFarY = 85;
-
 
     public Tele2P(Alliance alliance)
     {
@@ -56,7 +54,7 @@ public class Tele2P extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(OpModeStorage.autonomousEndPose);
 
-        headingController = new PIDController(1.5, 0, 0.1);
+        headingController = new PIDController(1.3, 0, 0.1);
 
         intake  = new Intake(hardwareMap);
         intake.flowerUp();
@@ -112,6 +110,7 @@ public class Tele2P extends OpMode {
             }
             double headingError  = AngleUnit.normalizeRadians(targetHeading - poseHeading);
 
+            // reverse driving when standing on blue side
             if(alliance == BLUE)
             {
                 forward *= -1;
@@ -127,7 +126,7 @@ public class Tele2P extends OpMode {
 
             follower.manual(powers);
         } else {
-            double turn = smooth(-0.7 * gamepad1.right_stick_x, 1.5);
+            double turn = smooth(-0.8 * gamepad1.right_stick_x, 1.5);
 
             ManualDrive.driveOrHold(
                     follower,
@@ -151,7 +150,6 @@ public class Tele2P extends OpMode {
 
         intake.update(gamepad1, gamepad2);
         shooter.update(gamepad1, gamepad2);
-        shooter.updateDash();
         follower.update();
 
         double loopTime = loopTimer.milliseconds() - timeBeginning;
